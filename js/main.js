@@ -71,3 +71,83 @@ function updateWorld(dt) {
   state.elapsed += dt;
   if (state.screenShake > 0) {
     state.screenShake = Math.max(0, state.screenShake - dt * 2.2);
+  }
+
+  // Shifting imperial tempo timer
+  const masterBpm = TEMPO_NOTCHES[state.tempoIndex].bpm;
+  state.masterBeatPhase = (state.masterBeatPhase + (masterBpm / 60) * dt) % 1;
+  state.tempoTimer += dt;
+
+  if (state.tempoTimer >= state.tempoDuration) {
+    state.tempoTimer -= state.tempoDuration;
+    const seq = spec.tempoSequence;
+    state.tempoSchedulePos = (state.tempoSchedulePos + 1) % seq.length;
+    state.tempoIndex = seq[state.tempoSchedulePos];
+    state.nextTempoIndex = seq[(state.tempoSchedulePos + 1) % seq.length];
+
+    metronomes.forEach((m) => m.setTargetFromMaster(state.tempoIndex, true));
+    audio.playTempoShift();
+    state.screenShake = Math.max(state.screenShake, 0.25);
+  }
+
+  // Update metronomes
+  metronomes.forEach((m, idx) => {
+    const isDragging = state.draggingNodeIndex === idx;
+    m.update(dt, isDragging, audio);
+  });
+
+  // Update cadence platforms
+  for (const p of platforms) {
+    p.update(dt, metronomes, state.elapsed);
+  }
+
+  // Update player
+  const fell = player.update(dt, input, platforms, audio);
+  if (fell) {
+    triggerLose("Fell into the misty terrace abyss.");
+    return;
+  }
+
+  // Chime collection
+  for (const c of chimes) {
+    if (!c.collected && player.overlapsCircle(c.x, c.y, c.radius + 4)) {
+      c.collected = true;
+      state.chimesCollected += 1;
+      particles.spawnBurst(c.x, c.y, PALETTE.jadeLight, 16, 145);
+      audio.playChimePickup();
+    }
+  }
+
+  // Level 2: Moving cracking stone counterweights & falling shards
+  const desyncedCount = metronomes.filter((m) => !m.synced).length;
+  if (counterweights.length > 0) {
+    for (const cw of counterweights) {
+      cw.update(dt, state.elapsed, desyncedCount, shards, particles, audio);
+      if (player.overlapsRect(cw.x, cw.y, cw.w, cw.h, 4)) {
+        particles.spawnDebris(player.x + player.w / 2, player.y + player.h / 2, 14);
+        triggerLose("Crushed by a moving stone counterweight.");
+        return;
+      }
+    }
+
+    // Overall stage counterweight pressure
+    if (desyncedCount > 0) {
+      state.stageCrackPressure = Math.min(100, state.stageCrackPressure + dt * (2.6 + desyncedCount * 3.1));
+      if (state.stageCrackPressure >= 100) {
+        state.screenShake = 1;
+        triggerLose("Cracking stone counterweights overwhelmed the stage.");
+        return;
+      }
+    } else {
+      state.stageCrackPressure = Math.max(0, state.stageCrackPressure - dt * 3.8);
+    }
+
+    // Update falling shards
+    for (let i = shards.length - 1; i >= 0; i--) {
+      const s = shards[i];
+      s.vy += 420 * dt;
+      s.y += s.vy * dt;
+      if (player.overlapsCircle(s.x, s.y, s.radius)) {
+        particles.spawnDebris(s.x, s.y, 10);
+        triggerLose("Struck by falling stone counterweight debris.");
+        return;
