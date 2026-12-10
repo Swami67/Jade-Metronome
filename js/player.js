@@ -67,3 +67,48 @@ export class Player {
     if (this.x < 10) {
       this.x = 10;
       this.vx = 0;
+    } else if (this.x + this.w > CANVAS_WIDTH - 10) {
+      this.x = CANVAS_WIDTH - 10 - this.w;
+      this.vx = 0;
+    }
+
+    // Vertical step with platform top-surface & solid resolution
+    const prevBottom = this.y + this.h;
+    this.y += this.vy * dt;
+    this.onGround = false;
+
+    for (const p of platforms) {
+      if (!p.solid) continue;
+      const overlapX = this.x + this.w > p.x + 2 && this.x < p.x + p.w - 2;
+      if (!overlapX) continue;
+
+      // Landing on top surface
+      if (this.vy >= 0 && prevBottom <= p.y + 10 && this.y + this.h >= p.y) {
+        this.y = p.y - this.h;
+        this.vy = 0;
+        this.onGround = true;
+      } else if (p.kind === "static" && this.vy < 0 && this.y <= p.y + p.h && this.y + this.h > p.y + p.h) {
+        // Head bonk only against thick static terraces when jumping upward
+        if (prevBottom > p.y + p.h + 4) {
+          this.y = p.y + p.h;
+          this.vy = 0;
+        }
+      }
+    }
+
+    if (Math.abs(this.vx) > 20 && this.onGround) {
+      this.walkAnim += dt * 11;
+    } else {
+      this.walkAnim = 0;
+    }
+
+    return this.y > CANVAS_HEIGHT + 30;
+  }
+
+  overlapsRect(rx, ry, rw, rh, margin = 3) {
+    return (
+      this.x + margin < rx + rw &&
+      this.x + this.w - margin > rx &&
+      this.y + margin < ry + rh &&
+      this.y + this.h - margin > ry
+    );
