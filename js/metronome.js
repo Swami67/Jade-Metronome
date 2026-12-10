@@ -159,3 +159,65 @@ export class JadeMetronome {
       ? PALETTE.gold
       : this.synced
       ? spec.primary
+      : "rgba(224, 90, 79, 0.75)";
+    this._roundRect(ctx, left, top, this.width, this.height, 10);
+    ctx.stroke();
+
+    // Header label inside tablet
+    ctx.font = "700 11px Segoe UI, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = spec.primary;
+    ctx.fillText(spec.label.toUpperCase(), left + 12, top + 16);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = this.synced ? "#8ff5d4" : "#f5a59d";
+    ctx.fillText(
+      this.synced ? `${this.currentTempo.bpm} BPM · SYNC` : `${this.currentTempo.bpm} → ${this.targetTempo.bpm}`,
+      left + this.width - 12,
+      top + 16
+    );
+
+    // Carved track groove
+    const trackY = this.weightY;
+    ctx.strokeStyle = "#061411";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(this.trackLeft, trackY);
+    ctx.lineTo(this.trackRight, trackY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(92, 224, 184, 0.25)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(this.trackLeft, trackY);
+    ctx.lineTo(this.trackRight, trackY);
+    ctx.stroke();
+
+    // Calibrated tempo notches & target halo
+    for (let i = 0; i < TEMPO_NOTCHES.length; i++) {
+      const nx = this.trackLeft + (i / (TEMPO_NOTCHES.length - 1)) * this.trackSpan;
+      const isTarget = i === this.targetNotchIndex;
+
+      if (isTarget) {
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() * 0.008);
+        ctx.strokeStyle = `rgba(234, 182, 92, ${pulse})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(nx, trackY, 11, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = isTarget ? PALETTE.gold : "#487c6e";
+      ctx.beginPath();
+      ctx.arc(nx, trackY, isTarget ? 4.5 : 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "600 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = isTarget ? PALETTE.gold : "#7ba69a";
+      ctx.fillText(TEMPO_NOTCHES[i].numeral, nx, trackY + 18);
+    }
+
+    // Swinging pendulum arm anchored at sliding weight
+    const wx = this.weightX;
