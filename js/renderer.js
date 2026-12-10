@@ -130,3 +130,55 @@ function renderEndOverlay(ctx, state) {
   const boxW = 500;
   const boxH = 220;
   const bx = CANVAS_WIDTH / 2 - boxW / 2;
+  const by = CANVAS_HEIGHT / 2 - boxH / 2;
+
+  ctx.fillStyle = "#0e221e";
+  ctx.strokeStyle = state.status === "won" ? PALETTE.jadeLight : PALETTE.dangerRed;
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(bx, by, boxW, boxH);
+  ctx.strokeRect(bx, by, boxW, boxH);
+
+  ctx.textAlign = "center";
+  ctx.font = "700 28px Segoe UI, sans-serif";
+
+  if (state.status === "won") {
+    ctx.fillStyle = PALETTE.jadeLight;
+    const heading = state.levelNumber === 1 ? "Level 1 Harmonized!" : "Imperial Terrace Mastered!";
+    ctx.fillText(heading, CANVAS_WIDTH / 2, by + 58);
+
+    ctx.font = "500 15px Segoe UI, sans-serif";
+    ctx.fillStyle = PALETTE.ivory;
+    const msg =
+      state.levelNumber === 1
+        ? `Cleared in ${state.elapsed.toFixed(1)}s. Ready for the Rotating Spotlight Finale!`
+        : `Finale cleared in ${state.elapsed.toFixed(1)}s with ${Math.round(state.stageCrackPressure)}% crack pressure!`;
+    ctx.fillText(msg, CANVAS_WIDTH / 2, by + 102);
+
+    ctx.font = "700 14px Segoe UI, sans-serif";
+    ctx.fillStyle = PALETTE.gold;
+    const prompt =
+      state.levelNumber === 1
+        ? "Press [Space / Enter] for Level 2   ·   Press [R] to Replay"
+        : "Press [R] to Replay Finale   ·   Press [1] for Level 1";
+    ctx.fillText(prompt, CANVAS_WIDTH / 2, by + 162);
+  } else if (state.status === "lost") {
+    ctx.fillStyle = PALETTE.dangerRed;
+    ctx.fillText("Terrace Cadence Broken", CANVAS_WIDTH / 2, by + 58);
+
+    ctx.font = "500 15px Segoe UI, sans-serif";
+    ctx.fillStyle = PALETTE.ivory;
+    ctx.fillText(state.loseReason || "You fell into the misty courtyard.", CANVAS_WIDTH / 2, by + 102);
+
+    ctx.font = "700 14px Segoe UI, sans-serif";
+    ctx.fillStyle = PALETTE.gold;
+    ctx.fillText("Press [R] or click Restart for Instant Retry", CANVAS_WIDTH / 2, by + 162);
+  } else {
+    ctx.fillStyle = PALETTE.gold;
+    ctx.fillText("Paused", CANVAS_WIDTH / 2, by + 85);
+    ctx.font = "600 14px Segoe UI, sans-serif";
+    ctx.fillStyle = PALETTE.ivory;
+    ctx.fillText("Press [P] or [Esc] to Resume", CANVAS_WIDTH / 2, by + 135);
+  }
+
+  ctx.restore();
+}
