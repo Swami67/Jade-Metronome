@@ -44,3 +44,38 @@ export class TerracePlatform {
     if (!node) return;
 
     if (node.synced || node.graceTimer > 0) {
+      this.solid = true;
+      this.opacity = 1;
+      this.y = this.baseY;
+    } else {
+      // Desynced cadence: platform oscillates out of phase and turns non-solid half the cycle
+      const speed = (node.currentTempo.bpm / 60) * Math.PI;
+      const wave = Math.sin(elapsed * speed + this.phaseOffset);
+      this.solid = wave > -0.1;
+      this.opacity = this.solid ? 0.68 : 0.18;
+      this.y = this.baseY + Math.sin(elapsed * speed * 1.4 + this.phaseOffset) * Math.max(8, this.floatAmp);
+    }
+  }
+
+  render(ctx) {
+    ctx.save();
+    ctx.globalAlpha = this.opacity;
+
+    if (this.kind === "static") {
+      const grad = ctx.createLinearGradient(this.x, this.y, this.x, this.y + this.h);
+      grad.addColorStop(0, "#5e6a65");
+      grad.addColorStop(0.35, "#3d4743");
+      grad.addColorStop(1, "#232a27");
+      ctx.fillStyle = grad;
+      ctx.fillRect(this.x, this.y, this.w, this.h);
+
+      // Carved imperial stone top trim
+      ctx.fillStyle = "#87948e";
+      ctx.fillRect(this.x, this.y, this.w, 4);
+      ctx.strokeStyle = "#141a18";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(this.x, this.y, this.w, this.h);
+
+      // Subtle masonry joints
+      ctx.strokeStyle = "rgba(17, 24, 22, 0.55)";
+      for (let sx = this.x + 36; sx < this.x + this.w - 10; sx += 36) {
