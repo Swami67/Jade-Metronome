@@ -133,3 +133,47 @@ export class JadeChime {
     if (this.collected) return;
     const bob = Math.sin(elapsed * 3.2 + this.x * 0.02) * 5;
     const cy = this.y + bob;
+
+    ctx.save();
+    ctx.shadowColor = PALETTE.jadeLight;
+    ctx.shadowBlur = 14;
+
+    ctx.fillStyle = PALETTE.gold;
+    ctx.beginPath();
+    ctx.arc(this.x, cy - 11, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Bell / chime body
+    ctx.fillStyle = PALETTE.jadeLight;
+    ctx.strokeStyle = PALETTE.gold;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(this.x - 10, cy + 7);
+    ctx.quadraticCurveTo(this.x - 8, cy - 8, this.x, cy - 10);
+    ctx.quadraticCurveTo(this.x + 8, cy - 8, this.x + 10, cy + 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#10322b";
+    ctx.beginPath();
+    ctx.arc(this.x, cy + 1, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/**
+ * Imperial Pagoda Shrine Goal Gate.
+ */
+export class ShrineGate {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.w = 54;
+    this.h = 68;
+  }
+
+  isUnlocked(state, metronomes) {
+    const allSynced = metronomes.every((m) => m.synced);
+    return state.chimesCollected >= state.totalChimes && allSynced;
