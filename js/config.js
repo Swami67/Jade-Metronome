@@ -22,3 +22,29 @@ export const TEMPO_NOTCHES = [
   { index: 0, bpm: 60, numeral: "I", name: "Largo" },
   { index: 1, bpm: 84, numeral: "II", name: "Adagio" },
   { index: 2, bpm: 108, numeral: "III", name: "Andante" },
+  { index: 3, bpm: 132, numeral: "IV", name: "Allegro" },
+  { index: 4, bpm: 156, numeral: "V", name: "Presto" },
+];
+
+export const PALETTE = {
+  skyTop: "#071312",
+  skyMid: "#0d221f",
+  skyHorizon: "#16352f",
+  moonGlow: "#f3e6bd",
+  jadeLight: "#5ce0b8",
+  jadeMid: "#2c8c72",
+  jadeDark: "#113830",
+  amberLight: "#f4c368",
+  amberMid: "#c78b33",
+  gold: "#eab65c",
+  stoneLight: "#8a9691",
+  stoneMid: "#525d59",
+  stoneDark: "#2b3330",
+  crackGlow: "#ff6b4a",
+  dangerRed: "#e05a4f",
+  ivory: "#eef6f2",
+};
+
+export const NODE_COLORS = [
+  {
+    id: 0,
