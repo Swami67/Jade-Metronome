@@ -120,3 +120,42 @@ export class JadeMetronome {
     const prevPhase = this.beatPhase;
     const beatsPerSec = this.currentTempo.bpm / 60;
     this.beatPhase = (this.beatPhase + beatsPerSec * dt) % 1;
+    this.pendulumAngle = Math.sin(this.beatPhase * Math.PI * 2) * 0.48;
+
+    const beatFired = this.beatPhase < prevPhase;
+    if (beatFired && audio) {
+      audio.playMetronomeTick(this.id, this.synced);
+    }
+    return beatFired;
+  }
+
+  render(ctx, isSelected) {
+    const spec = this.colorSpec;
+    const left = this.x - this.width / 2;
+    const top = this.y - this.height / 2;
+
+    ctx.save();
+
+    // Soft resonance aura
+    if (this.synced || isSelected) {
+      ctx.shadowColor = this.synced ? spec.primary : PALETTE.gold;
+      ctx.shadowBlur = this.synced ? 18 : 10;
+    }
+
+    // Carved jade tablet body
+    const grad = ctx.createLinearGradient(left, top, left, top + this.height);
+    grad.addColorStop(0, "#19483e");
+    grad.addColorStop(0.5, "#10322b");
+    grad.addColorStop(1, "#0a211c");
+    ctx.fillStyle = grad;
+    this._roundRect(ctx, left, top, this.width, this.height, 10);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+
+    // Tablet border (gold when selected, jade when synced, crimson tint when desynced)
+    ctx.lineWidth = isSelected ? 2.5 : 1.75;
+    ctx.strokeStyle = isSelected
+      ? PALETTE.gold
+      : this.synced
+      ? spec.primary
