@@ -80,3 +80,19 @@ export const LEVEL_SPECS = {
 };
 
 export function buildLevel(levelNumber) {
+  const spec = LEVEL_SPECS[levelNumber] || LEVEL_SPECS[1];
+  const metronomes = spec.metronomes.map((m) => new JadeMetronome(m));
+  const platforms = spec.platforms.map((p) => new TerracePlatform(p));
+  const chimes = spec.chimes.map((c) => new JadeChime(c.x, c.y));
+  const gate = new ShrineGate(spec.gate.x, spec.gate.y);
+  const counterweights = spec.counterweights.map((cw) => new StoneCounterweight(cw));
+
+  return {
+    spec,
+    metronomes,
+    platforms,
+    chimes,
+    gate,
+    counterweights,
+  };
+}
