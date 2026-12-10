@@ -219,3 +219,77 @@ const input = new InputController(canvas, {
     audio.unlock();
     const muted = audio.toggleMute();
     btnMute.textContent = muted ? "Sound: Off [M]" : "Sound: On [M]";
+  },
+  onTogglePause: () => {
+    if (world.state.status === "playing") {
+      world.state.status = "paused";
+    } else if (world.state.status === "paused") {
+      world.state.status = "playing";
+    }
+  },
+  onPointerDown: (x, y) => {
+    audio.unlock();
+    if (world.state.status !== "playing") return;
+    world.metronomes.forEach((m, idx) => {
+      if (m.hitTest(x, y)) {
+        world.state.selectedNodeIndex = idx;
+        world.state.draggingNodeIndex = idx;
+        m.setFromPointerX(x, audio);
+      }
+    });
+  },
+  onPointerMove: (x, y) => {
+    if (world.state.draggingNodeIndex >= 0) {
+      const m = world.metronomes[world.state.draggingNodeIndex];
+      if (m) m.setFromPointerX(x, audio);
+    } else {
+      world.metronomes.forEach((m) => {
+        m.hovered = m.hitTest(x, y);
+      });
+    }
+  },
+  onPointerUp: () => {
+    world.state.draggingNodeIndex = -1;
+  },
+});
+
+btnLevel1.addEventListener("click", () => {
+  audio.unlock();
+  loadLevel(1);
+});
+
+btnLevel2.addEventListener("click", () => {
+  audio.unlock();
+  loadLevel(2);
+});
+
+btnRestart.addEventListener("click", () => {
+  audio.unlock();
+  loadLevel(world.state.levelNumber);
+});
+
+btnMute.addEventListener("click", () => {
+  audio.unlock();
+  const muted = audio.toggleMute();
+  btnMute.textContent = muted ? "Sound: Off [M]" : "Sound: On [M]";
+});
+
+// Expose state hook for automated browser inspection
+window.__JADE_METRONOME__ = {
+  getWorld: () => world,
+  loadLevel,
+};
+
+loadLevel(1);
+
+let lastTime = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+
+  updateWorld(dt);
+  renderScene(ctx, world);
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
