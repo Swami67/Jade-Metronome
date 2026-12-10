@@ -56,3 +56,58 @@ export function renderHud(ctx, state, spec, metronomes) {
   // Top-left Level & Chimes Pill
   ctx.fillStyle = "rgba(8, 20, 17, 0.85)";
   ctx.strokeStyle = "#265a4e";
+  roundRect(ctx, 18, 14, 240, 48, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.textAlign = "left";
+  ctx.font = "700 13px Segoe UI, sans-serif";
+  ctx.fillStyle = PALETTE.jadeLight;
+  ctx.fillText(spec.title, 30, 34);
+
+  ctx.font = "600 11px Segoe UI, sans-serif";
+  ctx.fillStyle = PALETTE.gold;
+  ctx.fillText(`Chimes: ${state.chimesCollected}/${state.totalChimes}  ·  Sync: ${metronomes.filter((m) => m.synced).length}/${metronomes.length}`, 30, 52);
+
+  // Top-right Counterweight Pressure Pill
+  const rightX = CANVAS_WIDTH - 258;
+  ctx.fillStyle = "rgba(8, 20, 17, 0.85)";
+  ctx.strokeStyle = state.levelNumber === 2 && state.stageCrackPressure > 65 ? PALETTE.dangerRed : "#265a4e";
+  roundRect(ctx, rightX, 14, 240, 48, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.font = "700 11px Segoe UI, sans-serif";
+  if (state.levelNumber === 1) {
+    ctx.fillStyle = "#8cb4a7";
+    ctx.fillText("COUNTERWEIGHTS: INACTIVE", rightX + 14, 34);
+    ctx.font = "600 11px Segoe UI, sans-serif";
+    ctx.fillStyle = "#6b9286";
+    ctx.fillText("Drag weights or press 1/2 + Q/E", rightX + 14, 51);
+  } else {
+    const pct = Math.round(state.stageCrackPressure);
+    ctx.fillStyle = pct > 70 ? "#ff9288" : PALETTE.ivory;
+    ctx.fillText(`STONE CRACK PRESSURE: ${pct}%`, rightX + 14, 33);
+
+    ctx.fillStyle = "#1e2724";
+    ctx.fillRect(rightX + 14, 42, 212, 10);
+    ctx.fillStyle = pct > 70 ? PALETTE.dangerRed : pct > 40 ? PALETTE.gold : PALETTE.jadeLight;
+    ctx.fillRect(rightX + 14, 42, 212 * Math.min(1, pct / 100), 10);
+  }
+
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
