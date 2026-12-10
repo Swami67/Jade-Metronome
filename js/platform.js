@@ -79,3 +79,57 @@ export class TerracePlatform {
       // Subtle masonry joints
       ctx.strokeStyle = "rgba(17, 24, 22, 0.55)";
       for (let sx = this.x + 36; sx < this.x + this.w - 10; sx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(sx, this.y + 4);
+        ctx.lineTo(sx, this.y + this.h);
+        ctx.stroke();
+      }
+    } else {
+      const spec = NODE_COLORS[this.nodeIndex % NODE_COLORS.length];
+      if (this.solid) {
+        const grad = ctx.createLinearGradient(this.x, this.y, this.x, this.y + this.h);
+        grad.addColorStop(0, spec.primary);
+        grad.addColorStop(0.25, spec.secondary);
+        grad.addColorStop(1, "#0b221d");
+        ctx.fillStyle = grad;
+        ctx.fillRect(this.x, this.y, this.w, this.h);
+
+        ctx.strokeStyle = spec.primary;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(this.x, this.y, this.w, this.h);
+
+        // Node badge pips
+        ctx.fillStyle = spec.primary;
+        const pips = this.nodeIndex + 1;
+        for (let i = 0; i < pips; i++) {
+          ctx.beginPath();
+          ctx.arc(this.x + 12 + i * 10, this.y + this.h / 2 + 1, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = PALETTE.dangerRed;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(this.x, this.y, this.w, this.h);
+      }
+    }
+
+    ctx.restore();
+  }
+}
+
+/**
+ * Collectible Resonance Chime placed on the terrace.
+ */
+export class JadeChime {
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
+    this.radius = 13;
+    this.collected = false;
+  }
+
+  render(ctx, elapsed) {
+    if (this.collected) return;
+    const bob = Math.sin(elapsed * 3.2 + this.x * 0.02) * 5;
+    const cy = this.y + bob;
