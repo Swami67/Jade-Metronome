@@ -221,3 +221,59 @@ export class JadeMetronome {
 
     // Swinging pendulum arm anchored at sliding weight
     const wx = this.weightX;
+    const wy = this.weightY;
+    const armLen = 30;
+    const bobX = wx + Math.sin(this.pendulumAngle) * armLen;
+    const bobY = wy + Math.cos(this.pendulumAngle) * armLen;
+
+    ctx.strokeStyle = PALETTE.gold;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(wx, wy);
+    ctx.lineTo(bobX, bobY);
+    ctx.stroke();
+
+    ctx.fillStyle = this.synced ? spec.primary : PALETTE.gold;
+    ctx.beginPath();
+    ctx.arc(bobX, bobY, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sliding brass & jade pendulum weight collar
+    ctx.fillStyle = this.hovered || isSelected ? "#ffe09a" : PALETTE.gold;
+    ctx.strokeStyle = "#1d1407";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(wx, wy, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = this.synced ? spec.primary : "#234a40";
+    ctx.beginPath();
+    ctx.arc(wx, wy, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Flash ring on fresh sync
+    if (this.justSyncedFlash > 0) {
+      ctx.strokeStyle = `rgba(92, 224, 184, ${this.justSyncedFlash})`;
+      ctx.lineWidth = 3;
+      this._roundRect(ctx, left - 4, top - 4, this.width + 8, this.height + 8, 12);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  _roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+}
