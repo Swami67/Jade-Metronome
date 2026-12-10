@@ -1,0 +1,18 @@
+{
+  "name": "jade-metronome",
+  "version": "1.0.0",
+  "description": "G1182: Jade Metronome - Single-screen 2D HTML5 Canvas action-puzzle set in imperial terrace gardens with slide-driven jade-tablet metronomes, shifting tempos, cracking stone counterweights, and a rotating spotlight cone.",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8092"
+  },
+  "keywords": [
+    "html5-canvas",
+    "action-puzzle",
+    "2d-game",
+    "metronome",
+    "jade-metronome"
+  ],
+  "author": "Swami67",
+  "license": "MIT"
+}
