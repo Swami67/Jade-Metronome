@@ -48,3 +48,23 @@ export const PALETTE = {
 export const NODE_COLORS = [
   {
     id: 0,
+    label: "Node I · Celadon",
+    primary: "#5ce0b8",
+    secondary: "#1e6e59",
+    glow: "rgba(92, 224, 184, 0.38)",
+  },
+  {
+    id: 1,
+    label: "Node II · Amber",
+    primary: "#f4c368",
+    secondary: "#8c5c19",
+    glow: "rgba(244, 195, 104, 0.38)",
+  },
+  {
+    id: 2,
+    label: "Node III · Lotus",
+    primary: "#7dc8ff",
+    secondary: "#245c8a",
+    glow: "rgba(125, 200, 255, 0.38)",
+  },
+];
