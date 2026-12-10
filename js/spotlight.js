@@ -70,3 +70,76 @@ export class SpotlightController {
       this.originX,
       this.originY,
       20,
+      this.originX,
+      this.originY,
+      this.range
+    );
+    coneGrad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    coneGrad.addColorStop(0.75, "rgba(255, 255, 255, 0.94)");
+    coneGrad.addColorStop(1, "rgba(255, 255, 255, 0.25)");
+
+    mctx.fillStyle = coneGrad;
+    mctx.beginPath();
+    mctx.moveTo(this.originX, this.originY);
+    mctx.lineTo(x1, y1);
+    mctx.arc(this.originX, this.originY, this.range, this.angle - this.halfAngle, this.angle + this.halfAngle);
+    mctx.closePath();
+    mctx.fill();
+
+    // Small personal lantern aura around player so footing stays readable
+    const px = player.x + player.w / 2;
+    const py = player.y + player.h / 2;
+    const pGrad = mctx.createRadialGradient(px, py, 10, px, py, 68);
+    pGrad.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+    pGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    mctx.fillStyle = pGrad;
+    mctx.beginPath();
+    mctx.arc(px, py, 68, 0, Math.PI * 2);
+    mctx.fill();
+
+    // Faint jewel glints on metronome tablets & shrine gate
+    for (const m of metronomes) {
+      const mGrad = mctx.createRadialGradient(m.x, m.y, 10, m.x, m.y, 85);
+      mGrad.addColorStop(0, "rgba(255, 255, 255, 0.55)");
+      mGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      mctx.fillStyle = mGrad;
+      mctx.beginPath();
+      mctx.arc(m.x, m.y, 85, 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    if (gate) {
+      const gx = gate.x + gate.w / 2;
+      const gy = gate.y + gate.h / 2;
+      const gGrad = mctx.createRadialGradient(gx, gy, 8, gx, gy, 55);
+      gGrad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
+      gGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      mctx.fillStyle = gGrad;
+      mctx.beginPath();
+      mctx.arc(gx, gy, 55, 0, Math.PI * 2);
+      mctx.fill();
+    }
+
+    // Composite shadow mask onto main stage
+    ctx.drawImage(this.maskCanvas, 0, 0);
+
+    // Subtle warm golden volumetric beam edge + lantern fixture
+    ctx.save();
+    ctx.fillStyle = "rgba(244, 210, 130, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(this.originX, this.originY);
+    ctx.lineTo(x1, y1);
+    ctx.arc(this.originX, this.originY, this.range, this.angle - this.halfAngle, this.angle + this.halfAngle);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#f4d38a";
+    ctx.strokeStyle = "#7a581f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(this.originX, this.originY, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+}
