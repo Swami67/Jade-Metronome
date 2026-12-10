@@ -112,3 +112,62 @@ export class Player {
       this.y + margin < ry + rh &&
       this.y + this.h - margin > ry
     );
+  }
+
+  overlapsCircle(cx, cy, r) {
+    const closestX = Math.max(this.x, Math.min(cx, this.x + this.w));
+    const closestY = Math.max(this.y, Math.min(cy, this.y + this.h));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return dx * dx + dy * dy <= r * r;
+  }
+
+  render(ctx) {
+    ctx.save();
+    const cx = this.x + this.w / 2;
+    const bob = this.onGround ? Math.abs(Math.sin(this.walkAnim)) * 2.5 : 0;
+
+    // Cloak / robe silhouette
+    ctx.fillStyle = "#1d6352";
+    ctx.strokeStyle = PALETTE.jadeLight;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(this.x + 3, this.y + this.h - bob);
+    ctx.lineTo(this.x + 6, this.y + 14 - bob);
+    ctx.lineTo(this.x + this.w - 6, this.y + 14 - bob);
+    ctx.lineTo(this.x + this.w - 3, this.y + this.h - bob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Gold sash
+    ctx.fillStyle = PALETTE.gold;
+    ctx.fillRect(this.x + 5, this.y + 22 - bob, this.w - 10, 3.5);
+
+    // Head
+    ctx.fillStyle = "#f2dec4";
+    ctx.beginPath();
+    ctx.arc(cx, this.y + 10 - bob, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Conical imperial garden hat
+    ctx.fillStyle = "#d9a44b";
+    ctx.strokeStyle = "#4f340f";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, this.y + 8 - bob);
+    ctx.lineTo(cx, this.y - 2 - bob);
+    ctx.lineTo(cx + 14, this.y + 8 - bob);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Eyes showing facing direction
+    ctx.fillStyle = "#162420";
+    ctx.beginPath();
+    ctx.arc(cx + this.facing * 3, this.y + 10 - bob, 1.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
