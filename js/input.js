@@ -45,3 +45,42 @@ export class InputController {
         this.callbacks.onSelectNode(1);
       } else if (code === "Tab") {
         this.callbacks.onCycleNode();
+      } else if (code === "KeyQ" || code === "BracketLeft") {
+        this.callbacks.onSlideNode(-1);
+      } else if (code === "KeyE" || code === "BracketRight") {
+        this.callbacks.onSlideNode(1);
+      } else if (code === "KeyR") {
+        this.callbacks.onRestart();
+      } else if (code === "KeyM") {
+        this.callbacks.onToggleMute();
+      } else if (code === "KeyP" || code === "Escape") {
+        this.callbacks.onTogglePause();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      this.keys.delete(e.code);
+      this._syncDirections();
+    });
+
+    this.canvas.addEventListener("pointerdown", (e) => {
+      const pt = this._toCanvasCoords(e.clientX, e.clientY);
+      this.canvas.setPointerCapture(e.pointerId);
+      this.callbacks.onPointerDown(pt.x, pt.y);
+    });
+
+    this.canvas.addEventListener("pointermove", (e) => {
+      const pt = this._toCanvasCoords(e.clientX, e.clientY);
+      this.callbacks.onPointerMove(pt.x, pt.y);
+    });
+
+    const release = () => this.callbacks.onPointerUp();
+    this.canvas.addEventListener("pointerup", release);
+    this.canvas.addEventListener("pointercancel", release);
+  }
+
+  _syncDirections() {
+    this.left = this.keys.has("KeyA") || this.keys.has("ArrowLeft");
+    this.right = this.keys.has("KeyD") || this.keys.has("ArrowRight");
+  }
+}
