@@ -77,3 +77,52 @@ export class StoneCounterweight {
 
     // Suspension chain from top rail
     ctx.strokeStyle = "#4d5753";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(this.x + this.w / 2, 46);
+    ctx.lineTo(this.x + this.w / 2, this.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Granite block
+    const grad = ctx.createLinearGradient(this.x, this.y, this.x + this.w, this.y + this.h);
+    grad.addColorStop(0, "#66706c");
+    grad.addColorStop(0.5, "#424a47");
+    grad.addColorStop(1, "#252b29");
+    ctx.fillStyle = grad;
+    ctx.fillRect(this.x, this.y, this.w, this.h);
+
+    ctx.strokeStyle = this.crackLevel > 65 ? PALETTE.crackGlow : "#161c1a";
+    ctx.lineWidth = 2.2;
+    ctx.strokeRect(this.x, this.y, this.w, this.h);
+
+    // Carved weight ring
+    ctx.strokeStyle = "#8d9893";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(this.x + 8, this.y + 8, this.w - 16, this.h - 16);
+
+    // Progressive fracture lines
+    const severity = this.crackLevel / 100;
+    if (severity > 0.15) {
+      ctx.strokeStyle = severity > 0.6 ? PALETTE.crackGlow : "#d4916a";
+      ctx.lineWidth = severity > 0.6 ? 2.4 : 1.6;
+      ctx.beginPath();
+      ctx.moveTo(this.x + 6, this.y + 10);
+      ctx.lineTo(this.x + this.w * 0.48, this.y + this.h * 0.45);
+      ctx.lineTo(this.x + this.w * 0.35, this.y + this.h - 6);
+      if (severity > 0.45) {
+        ctx.moveTo(this.x + this.w - 8, this.y + 14);
+        ctx.lineTo(this.x + this.w * 0.48, this.y + this.h * 0.45);
+        ctx.lineTo(this.x + this.w - 10, this.y + this.h - 10);
+      }
+      if (severity > 0.75) {
+        ctx.moveTo(this.x + this.w * 0.22, this.y + 6);
+        ctx.lineTo(this.x + this.w * 0.65, this.y + this.h * 0.72);
+      }
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+}
