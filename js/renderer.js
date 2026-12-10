@@ -71,3 +71,62 @@ export function renderScene(ctx, world) {
   ctx.restore();
 }
 
+function renderImperialBackdrop(ctx, elapsed, levelNumber) {
+  // Twilight jade sky gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, CANVAS_HEIGHT);
+  sky.addColorStop(0, levelNumber === 2 ? "#040b0a" : PALETTE.skyTop);
+  sky.addColorStop(0.55, levelNumber === 2 ? "#091815" : PALETTE.skyMid);
+  sky.addColorStop(1, levelNumber === 2 ? "#0d231e" : PALETTE.skyHorizon);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  // Moon disc
+  ctx.save();
+  ctx.fillStyle = levelNumber === 2 ? "rgba(243, 230, 189, 0.16)" : "rgba(243, 230, 189, 0.28)";
+  ctx.beginPath();
+  ctx.arc(920, 145, 58, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Distant mountain ridges
+  ctx.fillStyle = "#0a1c18";
+  ctx.beginPath();
+  ctx.moveTo(0, 520);
+  ctx.lineTo(190, 390);
+  ctx.lineTo(390, 470);
+  ctx.lineTo(620, 355);
+  ctx.lineTo(860, 455);
+  ctx.lineTo(1120, 375);
+  ctx.lineTo(1120, 640);
+  ctx.lineTo(0, 640);
+  ctx.closePath();
+  ctx.fill();
+
+  // Swaying bamboo silhouettes
+  ctx.strokeStyle = "rgba(38, 92, 77, 0.35)";
+  ctx.lineWidth = 4;
+  const stalks = [65, 92, 415, 760, 1035, 1062];
+  for (const bx of stalks) {
+    const sway = Math.sin(elapsed * 1.1 + bx * 0.03) * 8;
+    ctx.beginPath();
+    ctx.moveTo(bx, 640);
+    ctx.quadraticCurveTo(bx + sway * 0.5, 420, bx + sway, 210);
+    ctx.stroke();
+  }
+
+  // Imperial lotus pond mist along bottom abyss
+  const pond = ctx.createLinearGradient(0, 585, 0, CANVAS_HEIGHT);
+  pond.addColorStop(0, "rgba(18, 56, 48, 0)");
+  pond.addColorStop(1, "rgba(24, 77, 65, 0.55)");
+  ctx.fillStyle = pond;
+  ctx.fillRect(0, 585, CANVAS_WIDTH, 55);
+}
+
+function renderEndOverlay(ctx, state) {
+  ctx.save();
+  ctx.fillStyle = "rgba(4, 10, 9, 0.78)";
+  ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+  const boxW = 500;
+  const boxH = 220;
+  const bx = CANVAS_WIDTH / 2 - boxW / 2;
