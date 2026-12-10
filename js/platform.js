@@ -177,3 +177,57 @@ export class ShrineGate {
   isUnlocked(state, metronomes) {
     const allSynced = metronomes.every((m) => m.synced);
     return state.chimesCollected >= state.totalChimes && allSynced;
+  }
+
+  render(ctx, unlocked, elapsed, state, metronomes) {
+    ctx.save();
+    const cx = this.x + this.w / 2;
+
+    // Pillars
+    ctx.fillStyle = "#4d231d";
+    ctx.fillRect(this.x + 5, this.y + 14, 8, this.h - 14);
+    ctx.fillRect(this.x + this.w - 13, this.y + 14, 8, this.h - 14);
+
+    // Pagoda eaves roof
+    ctx.fillStyle = unlocked ? PALETTE.jadeMid : "#394641";
+    ctx.strokeStyle = unlocked ? PALETTE.gold : "#6c7a74";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(this.x - 10, this.y + 16);
+    ctx.quadraticCurveTo(cx, this.y - 6, this.x + this.w + 10, this.y + 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner portal glow
+    if (unlocked) {
+      const pulse = 0.65 + 0.35 * Math.sin(elapsed * 5);
+      ctx.fillStyle = `rgba(92, 224, 184, ${0.35 + pulse * 0.3})`;
+      ctx.fillRect(this.x + 13, this.y + 18, this.w - 26, this.h - 18);
+      ctx.shadowColor = PALETTE.jadeLight;
+      ctx.shadowBlur = 18;
+      ctx.strokeStyle = PALETTE.jadeLight;
+      ctx.strokeRect(this.x + 13, this.y + 18, this.w - 26, this.h - 18);
+    } else {
+      ctx.fillStyle = "rgba(10, 18, 16, 0.7)";
+      ctx.fillRect(this.x + 13, this.y + 18, this.w - 26, this.h - 18);
+    }
+
+    // Status prompt above gate
+    ctx.shadowBlur = 0;
+    ctx.font = "700 11px Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    if (unlocked) {
+      ctx.fillStyle = PALETTE.jadeLight;
+      ctx.fillText("SHRINE OPEN", cx, this.y - 8);
+    } else if (state.chimesCollected < state.totalChimes) {
+      ctx.fillStyle = PALETTE.gold;
+      ctx.fillText(`CHIMES ${state.chimesCollected}/${state.totalChimes}`, cx, this.y - 8);
+    } else if (!metronomes.every((m) => m.synced)) {
+      ctx.fillStyle = PALETTE.dangerRed;
+      ctx.fillText("SYNC METRONOMES", cx, this.y - 8);
+    }
+
+    ctx.restore();
+  }
+}
