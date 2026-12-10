@@ -151,3 +151,71 @@ function updateWorld(dt) {
         particles.spawnDebris(s.x, s.y, 10);
         triggerLose("Struck by falling stone counterweight debris.");
         return;
+      }
+      if (s.y > 650) {
+        shards.splice(i, 1);
+      }
+    }
+  }
+
+  // Spotlight sweep (Level 2)
+  spotlight.update(dt);
+
+  // Particles
+  particles.update(dt);
+
+  // Shrine win check
+  if (gate.isUnlocked(state, metronomes) && player.overlapsRect(gate.x, gate.y, gate.w, gate.h, 4)) {
+    state.status = "won";
+    particles.spawnBurst(gate.x + gate.w / 2, gate.y + gate.h / 2, PALETTE.gold, 28, 180);
+    audio.playWin();
+  }
+}
+
+const input = new InputController(canvas, {
+  onJump: (code) => {
+    audio.unlock();
+    if (world.state.status === "won" && code === "Space") {
+      if (world.state.levelNumber === 1) loadLevel(2);
+      return;
+    }
+    if (world.state.status === "playing") {
+      world.player.queueJump();
+    }
+  },
+  onAdvance: () => {
+    audio.unlock();
+    if (world.state.status === "won" && world.state.levelNumber === 1) {
+      loadLevel(2);
+    }
+  },
+  onSelectNode: (idx) => {
+    audio.unlock();
+    if (world.state.status === "won" && idx === 0 && world.state.levelNumber === 2) {
+      loadLevel(1);
+      return;
+    }
+    if (idx < world.metronomes.length) {
+      world.state.selectedNodeIndex = idx;
+    }
+  },
+  onCycleNode: () => {
+    audio.unlock();
+    world.state.selectedNodeIndex = (world.state.selectedNodeIndex + 1) % world.metronomes.length;
+  },
+  onSlideNode: (delta) => {
+    audio.unlock();
+    if (world.state.status !== "playing") return;
+    const node = world.metronomes[world.state.selectedNodeIndex];
+    if (node) {
+      node.stepNotch(delta, audio);
+    }
+  },
+  onRestart: () => {
+    audio.unlock();
+    loadLevel(world.state.levelNumber);
+  },
+  onToggleMute: () => {
+    audio.unlock();
+    const muted = audio.toggleMute();
+    btnMute.textContent = muted ? "Sound: Off [M]" : "Sound: On [M]";
