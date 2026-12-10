@@ -74,3 +74,33 @@ export class SoundEngine {
   playJump() {
     this._playTone({ freq: 260, endFreq: 490, type: "sine", duration: 0.11, gain: 0.06 });
   }
+
+  playChimePickup() {
+    this._playTone({ freq: 659.25, type: "sine", duration: 0.18, gain: 0.09 });
+    setTimeout(() => {
+      this._playTone({ freq: 987.77, type: "sine", duration: 0.25, gain: 0.09 });
+    }, 70);
+  }
+
+  playStoneCrack() {
+    this._playTone({ freq: 145, endFreq: 52, type: "sawtooth", duration: 0.2, gain: 0.075 });
+  }
+
+  playWin() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, idx) => {
+      setTimeout(() => {
+        this._playTone({ freq: n, type: "triangle", duration: 0.28, gain: 0.09 });
+      }, idx * 90);
+    });
+  }
+
+  playLose() {
+    const notes = [329.63, 277.18, 220, 146.83];
+    notes.forEach((n, idx) => {
+      setTimeout(() => {
+        this._playTone({ freq: n, type: "sawtooth", duration: 0.22, gain: 0.07 });
+      }, idx * 85);
+    });
+  }
+}
